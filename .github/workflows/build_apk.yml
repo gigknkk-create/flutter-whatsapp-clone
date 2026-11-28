@@ -21,12 +21,15 @@ jobs:
           java-version: '11'
           cache: 'gradle'
 
-      - name: Set up Flutter (3.0.5)
+      - name: Set up Flutter (3.3.10)
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.0.5'
+          flutter-version: '3.3.10'
           channel: 'stable'
           cache: true
+
+      - name: Remove stale pubspec.lock
+        run: rm -f pubspec.lock
 
       - name: Auto-fix Android SDK versions
         run: |
@@ -37,7 +40,7 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          flutter build apk --debug
+          flutter build apk --debug || (echo "=== BUILD FAILED, DETAILED ERROR BELOW ===" && flutter build apk --debug -v | tail -n 120 && exit 1)
 
       - name: Upload APK Artifact
         if: success()
