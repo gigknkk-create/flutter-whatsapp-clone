@@ -52,14 +52,11 @@ jobs:
       - name: Handle Failure
         if: failure()
         run: |
+          echo "## ❌ Build Failure Details" >> $GITHUB_STEP_SUMMARY
+          echo '```text' >> $GITHUB_STEP_SUMMARY
+          tail -n 100 build_log.txt >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
           tail -n 100 build_log.txt
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout -B failure-log
-          cp build_log.txt last_build_error.log
-          git add last_build_error.log
-          git commit -m "Auto-commit build error log [skip ci]"
-          git push -f origin failure-log || true
 
       - name: Upload APK Artifact
         if: success()
