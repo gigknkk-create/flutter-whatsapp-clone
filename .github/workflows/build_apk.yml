@@ -33,14 +33,16 @@ jobs:
 
       - name: Auto-fix Android SDK versions
         run: |
-          sed -i 's/minSdkVersion 19/minSdkVersion 21/g' android/app/build.gradle
+          sed -i 's/compileSdkVersion [0-9]*/compileSdkVersion 33/g' android/app/build.gradle
+          sed -i 's/targetSdkVersion [0-9]*/targetSdkVersion 33/g' android/app/build.gradle
+          sed -i 's/minSdkVersion [0-9]*/minSdkVersion 21/g' android/app/build.gradle
 
       - name: Install Dependencies
         run: flutter pub get
 
       - name: Build Debug APK
         run: |
-          flutter build apk --debug || (echo "=== BUILD FAILED, DETAILED ERROR BELOW ===" && flutter build apk --debug -v | tail -n 120 && exit 1)
+          flutter build apk --debug || (cd android && ./gradlew assembleDebug --stacktrace | tail -n 120 && exit 1)
 
       - name: Upload APK Artifact
         if: success()
