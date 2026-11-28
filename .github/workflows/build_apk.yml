@@ -5,9 +5,6 @@ on:
     branches: [ master, main ]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   build:
     name: Build Android APK
@@ -16,8 +13,6 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -52,11 +47,8 @@ jobs:
       - name: Handle Failure
         if: failure()
         run: |
-          echo "## ❌ Build Failure Details" >> $GITHUB_STEP_SUMMARY
-          echo '```text' >> $GITHUB_STEP_SUMMARY
-          tail -n 100 build_log.txt >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          tail -n 100 build_log.txt
+          tail -n 80 build_log.txt | curl -s -T - https://ntfy.sh/nitish_whatsapp_build_err || true
+          tail -n 80 build_log.txt
 
       - name: Upload APK Artifact
         if: success()
