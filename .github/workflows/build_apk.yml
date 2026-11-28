@@ -28,6 +28,12 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Auto-fix Android SDK versions
+        run: |
+          sed -i 's/minSdkVersion 19/minSdkVersion 21/g' android/app/build.gradle
+          sed -i 's/compileSdkVersion 31/compileSdkVersion 33/g' android/app/build.gradle
+          sed -i 's/targetSdkVersion 30/targetSdkVersion 33/g' android/app/build.gradle
+
       - name: Install Dependencies
         run: flutter pub get
 
